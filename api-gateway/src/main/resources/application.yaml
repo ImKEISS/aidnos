@@ -1,3 +1,6 @@
+app:
+  version: v2
+
 spring:
   application:
     name: api-gateway
@@ -20,6 +23,20 @@ spring:
                 - Path=/api/boards/**
               filters:
                 - StripPrefix=1
+
+            - id: service-a-version
+              uri: ${SERVICE_A_URL:http://service-a:8080}
+              predicates:
+                - Path=/api/service-a/version
+              filters:
+                - StripPrefix=2
+
+            - id: service-b-version
+              uri: ${SERVICE_B_URL:http://service-b:8081}
+              predicates:
+                - Path=/api/service-b/version
+              filters:
+                - StripPrefix=2
 
 server:
   port: 8082
