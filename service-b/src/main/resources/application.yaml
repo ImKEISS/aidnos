@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: service-b
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/service_b}
+    username: ${DB_USERNAME:aidnos}
+    password: ${DB_PASSWORD:aidnos}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8081

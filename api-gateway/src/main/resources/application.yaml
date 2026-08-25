@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: service-a
+              uri: ${SERVICE_A_URL:http://localhost:8080}
+              predicates:
+                - Path=/api/tasks/**
+              filters:
+                - StripPrefix=1
+
+            - id: service-b
+              uri: ${SERVICE_B_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/boards/**
+              filters:
+                - StripPrefix=1
+
+server:
+  port: 8082

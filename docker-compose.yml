@@ -1,0 +1,95 @@
+services:
+
+  postgres-a:
+    image: postgres:18
+    container_name: postgres-a
+    environment:
+      POSTGRES_DB: service_a
+      POSTGRES_USER: aidnos
+      POSTGRES_PASSWORD: aidnos
+    volumes:
+      - postgres-a-data:/var/lib/postgresql
+    networks:
+      - aidnos-network
+
+
+  postgres-b:
+    image: postgres:18
+    container_name: postgres-b
+    environment:
+      POSTGRES_DB: service_b
+      POSTGRES_USER: aidnos
+      POSTGRES_PASSWORD: aidnos
+    volumes:
+      - postgres-b-data:/var/lib/postgresql
+    networks:
+      - aidnos-network
+
+
+  service-a:
+    build:
+      context: ./service-a
+    container_name: service-a
+    environment:
+      DB_URL: jdbc:postgresql://postgres-a:5432/service_a
+      DB_USERNAME: aidnos
+      DB_PASSWORD: aidnos
+    depends_on:
+      - postgres-a
+    ports:
+      - "8080:8080"
+    networks:
+      - aidnos-network
+
+
+  service-b:
+    build:
+      context: ./service-b
+    container_name: service-b
+    environment:
+      DB_URL: jdbc:postgresql://postgres-b:5432/service_b
+      DB_USERNAME: aidnos
+      DB_PASSWORD: aidnos
+    depends_on:
+      - postgres-b
+    ports:
+      - "8081:8081"
+    networks:
+      - aidnos-network
+
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    environment:
+      SERVICE_A_URL: http://service-a:8080
+      SERVICE_B_URL: http://service-b:8081
+    depends_on:
+      - service-a
+      - service-b
+    ports:
+      - "8082:8082"
+    networks:
+      - aidnos-network
+
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    depends_on:
+      - api-gateway
+    ports:
+      - "3000:3000"
+    networks:
+      - aidnos-network
+
+
+networks:
+  aidnos-network:
+
+
+volumes:
+  postgres-a-data:
+  postgres-b-data:
