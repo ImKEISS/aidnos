@@ -2,3 +2,7 @@
 .env
 .env.*
 !.env.example
+
+# Exported Docker Images
+*.tar
+*.tar.gz
